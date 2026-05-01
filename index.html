@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Wood Log Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+:root{--bg:#0f1117;--s1:#1a1d27;--s2:#242834;--bd:#363a48;--t:#e8eaf0;--t2:#9ca3b8;--t3:#6b7280;--ac:#6c63ff;--ac2:#8b83ff;--gn:#22c55e;--rd:#ef4444;--w1:#8B6914;--w3:#D2691E}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+.LW{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a0c12,#131620,#0f1117);position:relative;overflow:hidden}
+.LW .r{position:absolute;border-radius:50%;border:1px solid rgba(108,99,255,.08);animation:p 6s ease-in-out infinite}
+.r:nth-child(1){width:500px;height:500px;top:50%;left:50%;transform:translate(-50%,-50%)}
+.r:nth-child(2){width:700px;height:700px;top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:1s}
+.r:nth-child(3){width:900px;height:900px;top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:2s}
+@keyframes p{0%,100%{opacity:.3;transform:translate(-50%,-50%) scale(1)}50%{opacity:.7;transform:translate(-50%,-50%) scale(1.05)}}
+.LC{position:relative;z-index:1;width:400px;background:var(--s1);border:1px solid var(--bd);border-radius:20px;padding:48px 40px;box-shadow:0 25px 60px rgba(0,0,0,.4)}
+.LL{text-align:center;margin-bottom:32px}
+.LL .ic{width:64px;height:64px;background:linear-gradient(135deg,var(--w3),var(--w1));border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:16px}
+.LL h1{font-size:24px;font-weight:700}.LL p{color:var(--t2);font-size:14px;margin-top:4px}
+.fg{margin-bottom:20px}.fg label{display:block;font-size:13px;font-weight:500;color:var(--t2);margin-bottom:8px}
+.fg input,.ci input,.ci select{width:100%;padding:12px 16px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;color:var(--t);font-size:14px;font-family:inherit;transition:.2s}
+.fg input:focus,.ci input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+.lb{width:100%;padding:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:8px}
+.lb:hover{box-shadow:0 8px 24px rgba(108,99,255,.35)}
+.le{color:var(--rd);font-size:13px;text-align:center;margin-top:12px;min-height:20px}
+.A{display:none;height:100vh;flex-direction:column}.A.on{display:flex}
+.tb{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--s1);border-bottom:1px solid var(--bd)}
+.tl{display:flex;align-items:center;gap:10px;font-weight:700}.tl .mi{width:32px;height:32px;background:linear-gradient(135deg,var(--w3),var(--w1));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.lo{padding:8px 18px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--t2);font-size:13px;font-family:inherit;cursor:pointer}.lo:hover{background:rgba(239,68,68,.1);border-color:var(--rd);color:var(--rd)}
+.TR{display:flex;align-items:center;gap:4px;padding:8px 24px 0;background:var(--s1);overflow-x:auto;scrollbar-width:none}.TR::-webkit-scrollbar{display:none}
+.ta{padding:10px 20px;background:transparent;border:none;border-radius:10px 10px 0 0;color:var(--t2);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap;position:relative}
+.ta:hover{background:var(--s2);color:var(--t)}.ta.on{background:var(--bg);color:var(--t);font-weight:600}
+.ta.on::after{content:'';position:absolute;bottom:0;left:10px;right:10px;height:2px;background:var(--ac);border-radius:2px}
+.tn{outline:none}.tx,.te{display:inline;margin-left:8px;font-size:14px;opacity:0;vertical-align:middle;cursor:pointer}.ta:hover .tx,.ta:hover .te{opacity:.6}.tx:hover{opacity:1!important;color:var(--rd)}.te:hover{opacity:1!important;color:var(--ac)}
+.ab{width:32px;height:32px;background:transparent;border:1px dashed var(--bd);border-radius:8px;color:var(--t3);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ab:hover{border-color:var(--ac);color:var(--ac);background:rgba(108,99,255,.15)}
+.CT{flex:1;overflow-y:auto;padding:24px}
+.cd{background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:24px;margin-bottom:20px}
+.st{font-size:16px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.st .d{width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:20px}
+.sc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:20px}
+.sc .sl{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--t3);margin-bottom:8px}
+.sc .sv{font-size:26px;font-weight:800;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sc .su{font-size:12px;color:var(--t2);margin-top:2px}
+.ca{display:flex;flex-direction:column;gap:12px}
+.cf{width:100%}
+.cl{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--t2);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.tg{display:flex;background:var(--s2);border-radius:6px;overflow:hidden;border:1px solid var(--bd)}
+.tg button{padding:4px 10px;border:none;background:transparent;color:var(--t3);font-size:11px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.tg button.on{background:var(--ac);color:#fff}
+.ci{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.ci input{flex:1;padding:16px 14px;font-size:20px;font-weight:600;min-width:0;border-radius:12px;min-height:56px}
+.ci .ul{font-size:13px;color:var(--t2);font-weight:600;flex-shrink:0}
+.lc{margin-top:12px;padding:14px;background:linear-gradient(135deg,rgba(108,99,255,.08),rgba(108,99,255,.04));border:1px solid rgba(108,99,255,.2);border-radius:12px;text-align:center}
+.lc .ll{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--t2);margin-bottom:4px}
+.lc .lv{font-size:36px;font-weight:800;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lc .lh{font-size:11px;color:var(--t3);margin-top:6px}
+.fast-toggle{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.fast-toggle label{font-size:13px;font-weight:600;color:var(--t2)}
+.switch{position:relative;width:48px;height:26px;display:inline-block}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--s2);border-radius:26px;border:1px solid var(--bd);cursor:pointer;transition:.3s}
+.slider::before{content:'';position:absolute;width:20px;height:20px;left:3px;bottom:2px;background:#fff;border-radius:50%;transition:.3s}
+.switch input:checked+.slider{background:var(--ac);border-color:var(--ac)}
+.switch input:checked+.slider::before{transform:translateX(21px)}
+.add-fixed{position:sticky;bottom:0;padding:12px 0;background:var(--bg);z-index:10}
+.add-fixed button{width:100%;padding:16px;font-size:16px;border-radius:12px;min-height:52px}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--s2)}th{padding:12px 16px;text-align:left;font-weight:600;color:var(--t2);font-size:11px;text-transform:uppercase;letter-spacing:.7px;white-space:nowrap}
+td{padding:12px 16px;border-top:1px solid var(--bd);white-space:nowrap}
+tr:hover td{background:rgba(108,99,255,.03)}
+.em{text-align:center;padding:48px 20px;color:var(--t3)}.em .ei{font-size:48px;margin-bottom:12px;opacity:.4}
+.ar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.bt{padding:10px 24px;border:none;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.bp{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}.bp:hover{box-shadow:0 4px 16px rgba(108,99,255,.35)}
+.bs{background:linear-gradient(135deg,var(--gn),#16a34a);color:#fff}
+.bd{background:rgba(239,68,68,.1);color:var(--rd)}.bd:hover{border:1px solid var(--rd)}
+.bo{background:transparent;border:1px solid var(--bd);color:var(--t2)}.bo:hover{border-color:var(--ac);color:var(--ac)}
+.bw{background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid transparent}.bw:hover{border-color:#f59e0b}
+.dr{cursor:pointer;color:var(--t3)}.dr:hover{color:var(--rd)}
+.rate-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.rate-row label{font-size:13px;font-weight:600;color:var(--t2)}
+.rate-row input{width:140px;padding:10px 14px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--t);font-size:14px;font-family:inherit}
+.rate-row input:focus{outline:none;border-color:var(--ac)}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px;padding:16px;background:var(--s2);border-radius:12px}
+.totals div{text-align:center}.totals .tl2{font-size:11px;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.totals .tv{font-size:22px;font-weight:800;color:var(--ac)}
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 24px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;color:var(--t);font-size:14px;z-index:999;transform:translateY(80px);opacity:0;transition:.3s;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.toast.show{transform:translateY(0);opacity:1}.toast.ok{border-color:var(--gn)}.toast.er{border-color:var(--rd)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:900;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.on{display:flex}
+.modal{background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:28px;width:90%;max-width:700px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font-size:18px;font-weight:700}
+.modal-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--t2);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{border-color:var(--rd);color:var(--rd);background:rgba(239,68,68,.1)}
+.hist-date{font-size:13px;font-weight:600;color:var(--ac);margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+.hist-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--s2);border-radius:10px;margin-bottom:8px}
+.hist-info{flex:1}
+.hist-info .hi-name{font-size:14px;font-weight:600}
+.hist-info .hi-meta{font-size:12px;color:var(--t3);margin-top:2px}
+.hist-actions{display:flex;gap:6px}
+.hist-actions button{padding:6px 14px;border:none;border-radius:6px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+.hb-view{background:rgba(108,99,255,.15);color:var(--ac)}.hb-view:hover{background:rgba(108,99,255,.25)}
+.hb-del{background:rgba(239,68,68,.1);color:var(--rd)}.hb-del:hover{background:rgba(239,68,68,.2)}
+.hist-btn{padding:8px 18px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--t2);font-size:13px;font-family:inherit;cursor:pointer;margin-right:8px}
+.hist-btn:hover{border-color:var(--ac);color:var(--ac)}
+@media(max-width:600px){.LC{width:calc(100% - 32px);padding:32px 24px}.CT{padding:16px}.ca{flex-direction:column}.sg{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div class="LW" id="LP"><div class="r"></div><div class="r"></div><div class="r"></div>
+<div class="LC"><div class="LL"><div class="ic">🪵</div><h1>Wood Log Calculator</h1><p>Log volume & measurement tool</p></div>
+<div class="fg"><label>Username</label><input type="text" id="lu" placeholder="Enter username"></div>
+<div class="fg"><label>Password</label><input type="password" id="lp" placeholder="Enter password"></div>
+<button class="lb" id="lbn">Sign In</button><div class="le" id="le"></div></div></div>
+<div class="A" id="app">
+<div class="tb"><div class="tl"><div class="mi">🪵</div><span>Wood Log Calculator</span></div><div style="display:flex;gap:8px"><button class="hist-btn" id="hbtn">📋 History</button><button class="hist-btn" onclick="saveSession()" style="border-color:var(--gn);color:var(--gn)">💾 Save Session</button><button class="lo" id="lob">Logout</button></div></div>
+<div class="TR" id="TR"><button class="ab" id="abt">+</button></div>
+<div class="CT" id="CT"></div></div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+let tabs=[],aId=null;const $=id=>document.getElementById(id);
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+const uid=()=>'t'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+function toast(m,c){const e=$('toast');e.textContent=m;e.className='toast '+(c||'')+' show';clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),3000)}
+function save(){localStorage.setItem('wc_tabs',JSON.stringify(tabs));localStorage.setItem('wc_a',aId)}
+function load(){try{const t=JSON.parse(localStorage.getItem('wc_tabs'));if(t?.length){tabs=t;aId=localStorage.getItem('wc_a')||t[0].id}else{tabs=[];aId=null}}catch(e){tabs=[];aId=null}}
+function auth(){return localStorage.getItem('wc_in')==='1'}
+function login(u,p){if(u==='admin'&&p==='wood1234'){localStorage.setItem('wc_in','1');return true}return false}
+function logout(){localStorage.removeItem('wc_in');$('LP').style.display='flex';$('app').classList.remove('on')}
+function showApp(){$('LP').style.display='none';$('app').classList.add('on');load();if(!tabs.length)addTab();render()}
+function addTab(){const id=uid();tabs.push({id,name:'Sheet '+(tabs.length+1),logs:[],lm:'ft',pm:'in',rate:0});aId=id;save();render()}
+function removeTab(id){if(tabs.length<=1){toast('Cannot remove last tab','er');return}tabs=tabs.filter(t=>t.id!==id);if(aId===id)aId=tabs[0].id;save();render()}
+function renameTab(id,n){const t=tabs.find(t=>t.id===id);if(t){t.name=n.trim()||t.name;save()}}
+function render(){
+const bar=$('TR'),ab=$('abt');bar.querySelectorAll('.ta').forEach(e=>e.remove());
+tabs.forEach(tab=>{const el=document.createElement('button');el.className='ta'+(tab.id===aId?' on':'');
+el.innerHTML=`<span class="tn">${esc(tab.name)}</span><span class="te" title="Rename">✏️</span>${tabs.length>1?'<span class="tx">×</span>':''}`;
+const startRename=()=>{const s=el.querySelector('.tn');s.contentEditable=true;s.focus();
+const r=document.createRange();r.selectNodeContents(s);window.getSelection().removeAllRanges();window.getSelection().addRange(r);
+s.onblur=()=>{s.contentEditable=false;renameTab(tab.id,s.textContent)};
+s.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();s.blur()}};};
+el.onclick=e=>{if(e.target.classList.contains('tx')){removeTab(tab.id);return}if(e.target.classList.contains('te')){startRename();return}aId=tab.id;save();render()};
+el.ondblclick=startRename;
+bar.insertBefore(el,ab)});rc()}
+function gt(){return tabs.find(t=>t.id===aId)}
+function gLF(){const t=gt();const ft=parseFloat($('lF')?.value)||0;const i=t.lm==='ftin'?(parseFloat($('lI')?.value)||0):0;return ft+i/12}
+function gPI(){const t=gt();const ft=t.pm==='ftin'?(parseFloat($('pF')?.value)||0):0;const i=parseFloat($('pI')?.value)||0;return ft*12+i}
+function cft(){const l=gLF(),p=gPI();return(p*p*l)/2304}
+function uLive(){const v=$('lcv');if(v)v.textContent=cft().toFixed(4)}
+function setLM(m){gt().lm=m;save();rc();setTimeout(()=>$('lF')?.focus(),50)}
+function setPM(m){gt().pm=m;save();rc();setTimeout(()=>$('pI')?.focus(),50)}
+function qL(n){const t=gt();if(t.lm==='ft'){$('lF').value=n}else{if(!$('lF').value||$('lF').value==='0')$('lF').value=n;else $('lI').value=n}uLive()}
+function qP(n){const t=gt();if(t.pm==='in'){$('pI').value=n}else{if(!$('pF').value||$('pF').value==='0')$('pF').value=n;else $('pI').value=n}uLive()}
+let fastMode=JSON.parse(localStorage.getItem('wc_fast')||'false');
+function toggleFast(){fastMode=!fastMode;localStorage.setItem('wc_fast',JSON.stringify(fastMode));rc()}
+function addLog(){const t=gt(),l=gLF(),p=gPI();if(l<=0||p<=0){toast('Enter valid values','er');return}
+const v=cft();
+const lFt=parseFloat($('lF')?.value)||0,lIn=t.lm==='ftin'?(parseFloat($('lI')?.value)||0):0;
+const pFt=t.pm==='ftin'?(parseFloat($('pF')?.value)||0):0,pIn=parseFloat($('pI')?.value)||0;
+t.logs.push({l,p,v,lFt,lIn,lMode:t.lm,pFt,pIn,pMode:t.pm});save();rc();toast(v.toFixed(4)+' cft added','ok');
+if(fastMode){setTimeout(()=>{['lF','lI','pF','pI'].forEach(id=>{if($(id))$(id).value=''});$('lF')?.focus()},50)}
+else{setTimeout(()=>$('lF')?.focus(),50)}}
+function delLog(i){gt().logs.splice(i,1);save();rc()}
+function undoLast(){const t=gt();if(!t.logs.length){toast('Nothing to undo','er');return}t.logs.pop();save();rc();toast('Last log removed','ok')}
+function clearLogs(){if(!confirm('Clear all?'))return;gt().logs=[];save();rc()}
+function setRate(v){gt().rate=parseFloat(v)||0;save()}
+function applyRate(){rc()}
+function exportCSV(){const t=gt();let c='S.No,Length(ft),Perimeter(in),Volume(cft),Rate,Amount\n';
+t.logs.forEach((l,i)=>c+=`${i+1},${l.l.toFixed(2)},${l.p.toFixed(1)},${l.v.toFixed(4)},${t.rate},${(l.v*t.rate).toFixed(2)}\n`);
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download=(t.name||'logs')+'.csv';a.click()}
+function downloadPDF(){const t=gt(),logs=t.logs,rate=t.rate;
+const{jsPDF}=window.jspdf;const doc=new jsPDF();
+doc.setFontSize(18);doc.text('Wood Log Calculator',14,20);
+doc.setFontSize(12);doc.text('Sheet: '+t.name,14,30);doc.text('Date: '+new Date().toLocaleDateString(),14,38);
+doc.text('Rate per CFT: Rs. '+rate.toFixed(2),14,46);
+const rows=logs.map((l,i)=>[i+1,fmtLen(l),fmtPeri(l),l.v.toFixed(4),rate.toFixed(2),(l.v*rate).toFixed(2)]);
+const totV=logs.reduce((s,l)=>s+l.v,0);const totA=totV*rate;
+rows.push(['','','','Total: '+totV.toFixed(4),'','Rs. '+totA.toFixed(2)]);
+doc.autoTable({head:[['S.No','Length(ft)','Perimeter(in)','Volume(cft)','Rate','Amount']],body:rows,startY:52,
+styles:{fontSize:10},headStyles:{fillColor:[108,99,255]}});
+doc.save((t.name||'invoice')+'.pdf')}
+const QB=[1,2,3,4,5,6,7,8,9,10,11];
+function fmtLen(l){if(l.lMode==='ftin')return l.lFt+' ft '+l.lIn+' in';return l.l.toFixed(2)+' ft'}
+function fmtPeri(l){if(l.pMode==='ftin')return l.pFt+' ft '+l.pIn+' in';return l.p.toFixed(1)+' in'}
+function rc(){const t=gt();if(!t)return;const logs=t.logs,n=logs.length,rate=t.rate||0;
+const totV=logs.reduce((s,l)=>s+l.v,0),totA=totV*rate;
+$('CT').innerHTML=`
+<div class="sg">
+<div class="sc"><div class="sl">Total Logs</div><div class="sv">${n}</div></div>
+<div class="sc"><div class="sl">Total CFT</div><div class="sv">${totV.toFixed(3)}</div><div class="su">cubic feet</div></div>
+<div class="sc"><div class="sl">Grand Total</div><div class="sv">₹${totA.toFixed(2)}</div></div>
+<div class="sc"><div class="sl">Rate/CFT</div><div class="sv">₹${rate.toFixed(0)}</div></div>
+</div>
+<div class="cd"><div class="st"><span class="d"></span> Calculator</div>
+<div class="fast-toggle"><label>⚡ Fast Input Mode</label><label class="switch"><input type="checkbox" ${fastMode?'checked':''} onchange="toggleFast()"><span class="slider"></span></label><span style="font-size:11px;color:${fastMode?'var(--gn)':'var(--t3)'}">${fastMode?'ON — auto-add & clear':'OFF'}</span></div>
+<div class="ca">
+<div class="cf"><div class="cl"><span>Length</span><div class="tg">
+<button class="${t.lm==='ft'?'on':''}" onclick="setLM('ft')">Feet only</button>
+<button class="${t.lm==='ftin'?'on':''}" onclick="setLM('ftin')">Feet + Inches</button></div></div>
+<div class="ci">${t.lm==='ft'?
+'<input type="number" inputmode="decimal" id="lF" placeholder="Feet" step="0.01" min="0"><span class="ul">ft</span>':
+'<input type="number" inputmode="decimal" id="lF" placeholder="Feet" min="0"><span class="ul">ft</span><input type="number" inputmode="decimal" id="lI" placeholder="Inches" min="0"><span class="ul">in</span>'}</div>
+</div>
+<div class="cf"><div class="cl"><span>Perimeter</span><div class="tg">
+<button class="${t.pm==='in'?'on':''}" onclick="setPM('in')">Inches only</button>
+<button class="${t.pm==='ftin'?'on':''}" onclick="setPM('ftin')">Feet + Inches</button></div></div>
+<div class="ci">${t.pm==='in'?
+'<input type="number" inputmode="decimal" id="pI" placeholder="Inches" step="0.01" min="0"><span class="ul">in</span>':
+'<input type="number" inputmode="decimal" id="pF" placeholder="Feet" min="0"><span class="ul">ft</span><input type="number" inputmode="decimal" id="pI" placeholder="Inches" min="0"><span class="ul">in</span>'}</div>
+</div>
+</div>
+<div class="lc"><div class="ll">Live Volume</div><div class="lv" id="lcv">0.0000</div><div class="lh">${fastMode?'Enter on last field = auto add + clear':'Press Enter to add to invoice'}</div></div>
+<div class="add-fixed"><button class="bt bp" onclick="addLog()" style="width:100%">➕ ADD LOG</button></div></div>
+<div class="cd"><div class="st"><span class="d"></span> Invoice (${n} logs)</div>
+<div class="rate-row"><label>Rate per CFT ₹</label><input type="number" inputmode="decimal" id="rateIn" value="${rate}" min="0" step="0.01" oninput="gt().rate=parseFloat(this.value)||0;save()" onchange="applyRate()" onkeydown="if(event.key==='Enter'){applyRate();this.blur()}"><span style="font-size:11px;color:var(--t3);margin-left:8px">Type rate & press Enter</span></div>
+${n===0?'<div class="em"><div class="ei">🪵</div><p>No logs yet</p></div>':`
+<div class="tw"><table><thead><tr><th>S.No</th><th>Length (ft)</th><th>Perimeter (in)</th><th>Volume CFT</th><th>Rate ₹</th><th>Amount ₹</th><th></th></tr></thead>
+<tbody>${logs.map((l,i)=>`<tr><td>${i+1}</td><td>${fmtLen(l)}</td><td>${fmtPeri(l)}</td><td><strong>${l.v.toFixed(4)}</strong></td><td>${rate.toFixed(2)}</td><td>${(l.v*rate).toFixed(2)}</td><td><span class="dr" onclick="delLog(${i})">🗑️</span></td></tr>`).join('')}</tbody></table></div>
+<div class="totals"><div><div class="tl2">Total Logs</div><div class="tv">${n}</div></div><div><div class="tl2">Total CFT</div><div class="tv">${totV.toFixed(4)}</div></div><div><div class="tl2">Grand Total ₹</div><div class="tv">₹${totA.toFixed(2)}</div></div></div>
+<div class="ar">
+<button class="bt bw" onclick="undoLast()">↩ Undo Last</button>
+<button class="bt bd" onclick="clearLogs()">Clear All</button>
+<button class="bt bs" onclick="exportCSV()">📥 CSV</button>
+<button class="bt bp" onclick="downloadPDF()">📄 Download PDF</button></div>`}</div>`;
+bindInputs();}
+function bindInputs(){
+const t=gt();if(!t)return;
+const flow=[];
+flow.push('lF');
+if(t.lm==='ftin')flow.push('lI');
+if(t.pm==='ftin')flow.push('pF');
+flow.push('pI');
+flow.forEach((id,i)=>{const el=$(id);if(!el)return;
+el.addEventListener('input',uLive);
+el.addEventListener('keydown',e=>{
+if(e.key==='Enter'){e.preventDefault();
+if(i<flow.length-1){$(flow[i+1])?.focus()}
+else{addLog()}}});});}
+// HISTORY
+function getHist(){try{return JSON.parse(localStorage.getItem('wc_hist'))||[]}catch(e){return[]}}
+function saveHist(h){localStorage.setItem('wc_hist',JSON.stringify(h))}
+function saveSession(){const t=gt();if(!t||!t.logs.length){toast('No logs to save','er');return}
+const h=getHist();h.push({id:uid(),name:t.name,date:new Date().toISOString(),rate:t.rate,logs:[...t.logs]});saveHist(h);toast('Session saved','ok')}
+function delHist(id){let h=getHist();h=h.filter(x=>x.id!==id);saveHist(h);showHistory()}
+function clearAllHist(){if(!confirm('Clear all history?'))return;localStorage.removeItem('wc_hist');showHistory();toast('History cleared','ok')}
+function showHistory(){
+const h=getHist(),mb=$('modalBg'),mx=$('modalBox');mb.classList.add('on');
+const grouped={};h.forEach(s=>{const d=new Date(s.date).toLocaleDateString();if(!grouped[d])grouped[d]=[];grouped[d].push(s)});
+const dates=Object.keys(grouped).sort((a,b)=>new Date(b)-new Date(a));
+let html='<div class="modal-head"><h2>📋 Session History</h2><button class="modal-close" onclick="closeModal()">×</button></div>';
+if(!h.length)html+='<div class="em"><div class="ei">📭</div><p>No saved sessions yet</p></div>';
+else{dates.forEach(d=>{html+=`<div class="hist-date">${d}</div>`;grouped[d].forEach(s=>{const n=s.logs.length,tv=s.logs.reduce((a,l)=>a+l.v,0);
+html+=`<div class="hist-item"><div class="hist-info"><div class="hi-name">${esc(s.name)}</div><div class="hi-meta">${n} logs · ${tv.toFixed(3)} cft · Rate ₹${(s.rate||0).toFixed(0)} · ${new Date(s.date).toLocaleTimeString()}</div></div><div class="hist-actions"><button class="hb-view" onclick="viewHist('${s.id}')">View</button><button class="hb-del" onclick="delHist('${s.id}')">Delete</button></div></div>`})});
+html+='<div class="ar" style="margin-top:20px"><button class="bt bd" onclick="clearAllHist()">🗑️ Clear All History</button></div>'}
+mx.innerHTML=html}
+function viewHist(id){
+const h=getHist(),s=h.find(x=>x.id===id);if(!s)return;const mx=$('modalBox'),rate=s.rate||0;
+const tv=s.logs.reduce((a,l)=>a+l.v,0),ta=tv*rate;
+let html='<div class="modal-head"><h2>'+esc(s.name)+' — '+new Date(s.date).toLocaleDateString()+'</h2><button class="modal-close" onclick="showHistory()">←</button></div>';
+html+='<div class="rate-row"><label>Rate:</label><span style="color:var(--t);font-weight:600">₹'+rate.toFixed(2)+'/cft</span></div>';
+html+='<div class="tw"><table><thead><tr><th>S.No</th><th>Length</th><th>Perimeter</th><th>CFT</th><th>Rate</th><th>Amount</th></tr></thead><tbody>';
+s.logs.forEach((l,i)=>{html+=`<tr><td>${i+1}</td><td>${l.l.toFixed(2)} ft</td><td>${l.p.toFixed(1)} in</td><td>${l.v.toFixed(4)}</td><td>₹${rate.toFixed(2)}</td><td>₹${(l.v*rate).toFixed(2)}</td></tr>`});
+html+='</tbody></table></div>';
+html+=`<div class="totals"><div><div class="tl2">Logs</div><div class="tv">${s.logs.length}</div></div><div><div class="tl2">Total CFT</div><div class="tv">${tv.toFixed(4)}</div></div><div><div class="tl2">Grand Total</div><div class="tv">₹${ta.toFixed(2)}</div></div></div>`;
+mx.innerHTML=html}
+function closeModal(){$('modalBg').classList.remove('on')}
+$('modalBg').onclick=e=>{if(e.target===$('modalBg'))closeModal()}
+$('hbtn').onclick=showHistory;
+$('lbn').onclick=()=>{if(login($('lu').value.trim(),$('lp').value))showApp();else $('le').textContent='Invalid credentials'};
+$('lu').onkeydown=$('lp').onkeydown=e=>{if(e.key==='Enter')$('lbn').click()};
+$('lob').onclick=logout;$('abt').onclick=addTab;
+if(auth())showApp();
+</script></body></html>
